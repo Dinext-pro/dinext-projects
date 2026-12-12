@@ -1,12 +1,27 @@
 """Workflow defaults for the documents owned by this application."""
 
+import frappe
+
+PROJECT_APPROVAL = "Project Approval"
+
+
+def preserve_project_approval_fixture(doc, method=None):
+	"""Keep the saved Workflow and its child rows when Frappe reloads the defaults."""
+	if not frappe.flags.in_fixtures or doc.name != PROJECT_APPROVAL or doc.document_type != "Project":
+		return
+
+	if frappe.db.exists("Workflow", doc.name):
+		doc.update(frappe.get_doc("Workflow", doc.name, for_update=True).as_dict())
+	elif frappe.db.exists("Workflow", {"document_type": "Project", "is_active": 1}):
+		doc.is_active = 0
+
 
 def email_profiles():
-	approval_states = ("На согласовании",)
+	approval_states = ("На согласовании",)  # noqa: RUF001
 	rejection_states = ("Rejected", "Отклонено")
 	return {
 		"Project": {
-			"workflow": "Project Approval",
+			"workflow": PROJECT_APPROVAL,
 			"approval_states": approval_states,
 			"migration": {
 				"workflow_fields": {

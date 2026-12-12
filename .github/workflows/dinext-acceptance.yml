@@ -29,7 +29,7 @@ jobs:
       DINEXT_NOTIFICATIONS_ENABLED: 'false'
       DINEXT_DOCS_AGENT_ENABLED: '0'
       DINEXT_WIKI_PUBLISH_ENABLED: '0'
-      WORKFLOW_COMMON_SHA: ebf810420404d802ecd1d11bf5f331dd70ebe492
+      WORKFLOW_COMMON_SHA: 20382d8c85768b2ad6dc5e9b8edc3c438b0c9e34
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -65,7 +65,17 @@ jobs:
           sudo install -d -o "$(id -un)" -g "$(id -gn)" /home/frappe
           ln -s "$RUNNER_TEMP/dinext-test-bench" /home/frappe/frappe-bench
       - name: Run server and browser acceptance
-        run: python .ci-workflow/.github/ci/workflow_acceptance.py "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.ci-support/.github/ci"
+        run: |
+          python - .ci-workflow/.github/ci/workflow_acceptance.py "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/.ci-support/.github/ci" <<'PY'
+          import runpy
+          import sys
+
+          acceptance = runpy.run_path(sys.argv.pop(1))
+          app = "dinext_projects"
+          acceptance["SERVER_TESTS"][app]["test_project_approval_participants"] = ()
+          acceptance["SPECS"][app] = (*acceptance["SPECS"].get(app, ()), "project_approval_participants.js")
+          acceptance["main"]()
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

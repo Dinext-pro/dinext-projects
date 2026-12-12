@@ -1,3 +1,5 @@
+from dinext_projects.workflow_candidates import ACTIVE_PROJECT_PARTICIPANTS as _ACTIVE_PROJECT_PARTICIPANTS
+
 app_name = "dinext_projects"
 workflow_deadline_extensions = ["dinext_projects.workflow_deadlines.get_extensions"]
 app_title = "Dinext Projects"
@@ -324,6 +326,9 @@ doc_events = {
 	"Project": {
 		"validate": "dinext_projects.project_approval.sync_draft_activation",
 	},
+	"Workflow": {
+		"before_import": "dinext_projects.workflow_settings.preserve_project_approval_fixture",
+	},
 	"ToDo": {
 		"on_update": "dinext_projects.issue_assignment.sync_issue_user_groups",
 	},
@@ -434,3 +439,12 @@ application_for_leave_project_handlers = {
 workflow_approval_email_profile_providers = ["dinext_projects.workflow_settings.email_profiles"]
 
 workflow_approval_preserve_fixture_transition_ids = ['Project Approval']
+
+workflow_approval_candidate_sources = {"Project": [_ACTIVE_PROJECT_PARTICIPANTS]}
+
+workflow_approval_domain_handlers = {
+	"Project": {
+		"resolve_approvers": "dinext_projects.workflow_candidates.resolve_approvers",
+		"recheck_transition_candidates": "dinext_projects.workflow_candidates.recheck_project_participants",
+	},
+}
