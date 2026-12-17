@@ -1,15 +1,6 @@
-# Copyright (c) 2026, Dinext and contributors
-# For license information, please see license.txt
+"""Default navigation and personal lists contributed to Dinext."""
 
-"""Register this app's default Dinext Hub cards and DocType lists."""
-
-from __future__ import annotations
-
-import frappe
-
-APP_NAME = "dinext_projects"
-
-HUB_ITEMS = (
+CARDS = (
 	{
 		"section": "My Work",
 		"element_type": "Workspace",
@@ -42,17 +33,16 @@ HUB_ITEMS = (
 	},
 )
 
-HUB_SECTIONS = (
-	{"section": "My Work", "list_limit": 5},
-	{"section": "Project Management", "list_limit": 8},
+SECTIONS = (
+	{"section": "My Work", "list_limit": 5, "card_columns": 3},
+	{"section": "Project Management", "list_limit": 8, "card_columns": 4},
 )
 
-HUB_DOCTYPE_ITEMS = (
+LISTS = (
 	{
 		"section": "My Work",
 		"document_type": "Issue",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 1,
 		"show_attention": 1,
@@ -68,7 +58,6 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "My Work",
 		"document_type": "Task",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 1,
 		"show_attention": 1,
@@ -85,7 +74,6 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "Project Management",
 		"document_type": "Project",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 0,
 		"show_attention": 1,
@@ -98,7 +86,6 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "Project Management",
 		"document_type": "Project Portfolio",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 0,
 		"show_attention": 0,
@@ -108,19 +95,8 @@ HUB_DOCTYPE_ITEMS = (
 )
 
 
-def register_dinext_hub_items() -> None:
-	if "dinext_common" not in frappe.get_installed_apps():
-		return
-
-	try:
-		from dinext_common.setup.hub_catalog import (
-			register_hub_doctype_items,
-			register_hub_items,
-			register_hub_sections,
-		)
-	except ImportError:
-		return
-
-	register_hub_items(HUB_ITEMS, source_app=APP_NAME)
-	register_hub_sections(HUB_SECTIONS, source_app=APP_NAME)
-	register_hub_doctype_items(HUB_DOCTYPE_ITEMS, source_app=APP_NAME)
+def provide():
+	return {
+		"priority": 10,
+		"sources": {"Dinext": {"items": CARDS, "sections": SECTIONS, "lists": LISTS}},
+	}

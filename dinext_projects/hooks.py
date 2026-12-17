@@ -448,3 +448,5 @@ workflow_approval_domain_handlers = {
 		"recheck_transition_candidates": "dinext_projects.workflow_candidates.recheck_project_participants",
 	},
 }
+
+dinext_dashboard_providers = ["dinext_projects.dashboard.provide"]
