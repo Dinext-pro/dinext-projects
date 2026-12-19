@@ -104,7 +104,7 @@ def get_extensions(doctype):
 		"Application For Leave",
 		"User Timesheet",
 		"User Timesheet Position",
-		"Goal",
+		"Dinext Goal",
 		"Project Stage",
 		"Project Gate Checkpoint",
 		"Project Scorecard",
