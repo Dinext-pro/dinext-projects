@@ -12,3 +12,18 @@
 "Время и затраты (T&M)","Time and Materials (T&M)",""
 "Фикс. стоимость","Fixed Price",""
 "Неоплачиваемый","Non-billable",""
+Projects,Projects
+My Deadlines,My Deadlines
+Work Items,Work Items
+Tasks and Issues,Tasks and Issues
+Tasks,Tasks
+Issues,Issues
+Days Ahead,Days Ahead
+Number of Records,Number of Records
+Overdue,Overdue
+Today,Today
+Next {0} days,Next {0} days
+No deadlines in this period,No deadlines in this period
+My Tasks,My Tasks
+Task and Issue Statuses,Task and Issue Statuses
+Leave empty to use the default statuses.,Leave empty to use the default statuses.
