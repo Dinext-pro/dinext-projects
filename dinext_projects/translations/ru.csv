@@ -222,3 +222,5 @@ Overdue,Просрочено
 Today,Сегодня
 Next {0} days,За {0} дн. вперёд
 No deadlines in this period,Ближайших сроков нет
+Task and Issue Statuses,Статусы задач и запросов
+Leave empty to use the default statuses.,Пустой выбор сохраняет стандартную подборку.

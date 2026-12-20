@@ -111,6 +111,8 @@ def provide():
 		return result
 	from frappe import _
 
+	from dinext_projects.cabinet import status_choices
+
 	result["types"] = {
 		"project_deadlines": {
 			"label": _("My Deadlines"),
@@ -127,6 +129,14 @@ def provide():
 						("Task", "Tasks"),
 						("Issue", "Issues"),
 					),
+				),
+				registry.field(
+					"statuses",
+					"Task and Issue Statuses",
+					"MultiSelectPills",
+					options=status_choices(),
+					default=[],
+					description=_("Leave empty to use the default statuses."),
 				),
 				registry.field("items", "Number of Records", "Int", default=3),
 				registry.field("days", "Days Ahead", "Int", default=7),

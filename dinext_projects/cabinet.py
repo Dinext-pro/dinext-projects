@@ -2,11 +2,33 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, getdate
+from frappe.utils import add_days, cint, escape_html, getdate
 
 from dinext_projects.dashboard import CARDS, LISTS
 
 DUE_FIELDS = {"Task": "exp_end_date", "Issue": "sla_resolution_by"}
+
+
+def document_statuses(doctype):
+	field = frappe.get_meta(doctype).get_field("status")
+	if not field or field.fieldtype != "Select" or not field.options:
+		return ()
+	return tuple(dict.fromkeys(value for line in field.options.splitlines() if (value := line.strip())))
+
+
+def status_choices():
+	from dinext_common.portal.access import readable_fields
+
+	choices = {}
+	for doctype in DUE_FIELDS:
+		if not frappe.has_permission(doctype, "read") or "status" not in readable_fields(doctype):
+			continue
+		for value in document_statuses(doctype):
+			choices.setdefault(value, []).append(_(doctype))
+	return [
+		{"value": value, "label": escape_html(_(value)), "description": escape_html(" · ".join(sources))}
+		for value, sources in choices.items()
+	]
 
 
 def summarize(rows, today, days, limit):
@@ -24,7 +46,8 @@ def summarize(rows, today, days, limit):
 	return {"items": upcoming[:limit], "counts": counts, "days": days}
 
 
-def assigned_work(source, *, read, readable_fields):
+def assigned_work(source, *, read, readable_fields, statuses=None):
+	selected = {value for value in statuses if isinstance(value, str)} if isinstance(statuses, list) else set()
 	for definition in LISTS:
 		doctype = definition["document_type"]
 		if doctype not in DUE_FIELDS or source not in ("all", doctype):
@@ -32,8 +55,18 @@ def assigned_work(source, *, read, readable_fields):
 		if not frappe.has_permission(doctype, "read"):
 			continue
 		field = DUE_FIELDS[doctype]
-		if not {"subject", field}.issubset(readable_fields(doctype)):
+		required_fields = {"subject", field}
+		if statuses:
+			required_fields.add("status")
+		if not required_fields.issubset(readable_fields(doctype)):
 			continue
+		filters = list(definition["list_filter"])
+		if statuses:
+			matching = [value for value in document_statuses(doctype) if value in selected]
+			if not matching:
+				continue
+			filters = [entry for entry in filters if entry[1] != "status"]
+			filters.append([doctype, "status", "in", matching])
 		# Match Dinext's Assigned to Me scope. Never expose private ToDo content.
 		assignments = frappe.get_all(
 			"ToDo",
@@ -45,8 +78,7 @@ def assigned_work(source, *, read, readable_fields):
 		names = sorted({row.reference_name for row in assignments if row.reference_name})
 		if not names:
 			continue
-		# Use the same open-work filters as the Projects Dashboard, before counting or limiting.
-		filters = [*definition["list_filter"], [doctype, "name", "in", names]]
+		filters.append([doctype, "name", "in", names])
 		for row in read(doctype, ["name", "subject", field], filters):
 			due = dates.get(row.name) or (getdate(row[field]) if row.get(field) else None)
 			if due and frappe.has_permission(doctype, "read", doc=row.name):
@@ -62,7 +94,12 @@ def deadlines(workspace, options):
 		return
 	days = min(365, max(1, cint(options.get("days")) or 7))
 	result = summarize(
-		assigned_work(options.get("source") or "all", read=read, readable_fields=readable_fields),
+		assigned_work(
+			options.get("source") or "all",
+			read=read,
+			readable_fields=readable_fields,
+			statuses=options.get("statuses"),
+		),
 		getdate(),
 		days,
 		item_limit(options, 3),

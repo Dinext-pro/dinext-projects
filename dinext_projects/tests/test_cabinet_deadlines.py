@@ -33,3 +33,27 @@ class TestCabinetDeadlines(FrappeTestCase):
 			)
 			self.assertEqual(list(items), [])
 			self.assertEqual(get.call_args.kwargs["filters"]["allocated_to"], frappe.session.user)
+
+	def test_status_selection_uses_supported_values_and_keeps_other_filters(self):
+		with (
+			patch.object(frappe, "has_permission", return_value=True),
+			patch.object(frappe, "get_all", return_value=[frappe._dict(reference_name="assigned")]) as assignments,
+			patch.object(cabinet, "document_statuses", return_value=("Working", "Completed")),
+		):
+			def filters_for(statuses):
+				queries = []
+				list(cabinet.assigned_work(
+					"Task",
+					read=lambda doctype, fields, filters: queries.append(filters) or [],
+					readable_fields=lambda dt: {"subject", "exp_end_date", "status"},
+					statuses=statuses,
+				))
+				return queries
+
+			filters = filters_for(["Working", "Completed", "Unknown"])[0]
+			self.assertIn(["Task", "status", "in", ["Working", "Completed"]], filters)
+			self.assertIn(["Task", "type", "!=", "Issue", False], filters)
+			self.assertIn(["Task", "name", "in", ["assigned"]], filters)
+			self.assertEqual(assignments.call_args.kwargs["filters"]["status"], "Open")
+			self.assertEqual(filters_for(["Unknown"]), [])
+			self.assertIn(["Task", "status", "not in", ["Completed", "Cancelled"], False], filters_for([])[0])

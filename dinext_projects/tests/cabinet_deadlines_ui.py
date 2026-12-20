@@ -12,35 +12,36 @@ def seed():
 	key = fixture["key"]
 	try:
 		owner = fixture["employee"]
-		layer = "Custom DocPerm" if frappe.db.exists("Custom DocPerm", {"parent": "Task"}) else "DocPerm"
-		frappe.get_doc(
-			doctype=layer,
-			parent="Task",
-			parenttype="DocType",
-			parentfield="permissions",
-			role=f"Cabinet access {key}",
-			permlevel=0,
-			read=1,
-			if_owner=1,
-		).db_insert()
-		frappe.clear_cache(doctype="Task")
-		for suffix, offset in [("Late", -1), ("Today", 0), ("Next", 1), ("Unassigned", -2)]:
+		for doctype in ("Task", "Issue"):
+			layer = "Custom DocPerm" if frappe.db.exists("Custom DocPerm", {"parent": doctype}) else "DocPerm"
+			frappe.get_doc(
+				doctype=layer,
+				parent=doctype,
+				parenttype="DocType",
+				parentfield="permissions",
+				role=f"Cabinet access {key}",
+				permlevel=0,
+				read=1,
+				if_owner=1,
+			).db_insert()
+		for doctype, suffix, offset, status in [
+			("Task", "Late", -1, "Open"),
+			("Task", "Today", 0, "Working"),
+			("Task", "Next", 1, "Pending Review"),
+			("Task", "Unassigned", -2, "Open"),
+			("Issue", "Request", 3, "Replied"),
+		]:
 			name = f"Deadline {key} {suffix}"
 			due = add_days(getdate(), offset)
+			fields = {"type": "Task", "exp_end_date": due} if doctype == "Task" else {"sla_resolution_by": due}
 			frappe.get_doc(
-				doctype="Task",
-				name=name,
-				subject=name,
-				owner=owner,
-				type="Task",
-				status="Open",
-				exp_end_date=due,
+				doctype=doctype, name=name, subject=name, owner=owner, status=status, **fields
 			).db_insert()
 			frappe.get_doc(
 				doctype="DocShare",
 				name=name,
 				user=owner,
-				share_doctype="Task",
+				share_doctype=doctype,
 				share_name=name,
 				read=1,
 			).db_insert()
@@ -51,12 +52,14 @@ def seed():
 					allocated_to=owner,
 					status="Open",
 					date=due,
-					reference_type="Task",
+					reference_type=doctype,
 					reference_name=name,
 					description=name,
 				).db_insert()
-		frappe.clear_cache(user=owner)
 		frappe.db.commit()
+		for doctype in ("Task", "Issue"):
+			frappe.clear_cache(doctype=doctype)
+		frappe.clear_cache(user=owner)
 		return fixture
 	except Exception:
 		frappe.db.rollback()
@@ -68,7 +71,9 @@ def cleanup(key):
 	portal_cabinet_ui.guard()
 	if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9]{9}", key):
 		raise ValueError("Invalid test run")
-	for dt in ("DocShare", "ToDo", "Task"):
+	for dt in ("DocShare", "ToDo", "Task", "Issue"):
 		frappe.db.delete(dt, {"name": ["like", f"Deadline {key} %"]})
-	frappe.clear_cache(doctype="Task")
-	return portal_cabinet_ui.cleanup(key)
+	result = portal_cabinet_ui.cleanup(key)
+	for doctype in ("Task", "Issue"):
+		frappe.clear_cache(doctype=doctype)
+	return result
