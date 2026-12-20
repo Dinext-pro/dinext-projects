@@ -25,8 +25,11 @@ class TestCabinetDeadlines(FrappeTestCase):
 			patch.object(
 				frappe, "get_all", return_value=[frappe._dict(reference_name="hidden", date=day)]
 			) as get,
-			patch("dinext_common.portal.access.readable_fields", return_value={"subject", "exp_end_date"}),
-			patch("dinext_common.portal.cabinets.data.read", return_value=[frappe._dict(name="hidden")]),
 		):
-			self.assertEqual(list(cabinet.assigned_work("Task")), [])
+			items = cabinet.assigned_work(
+				"Task",
+				read=lambda *args: [frappe._dict(name="hidden")],
+				readable_fields=lambda dt: {"subject", "exp_end_date"},
+			)
+			self.assertEqual(list(items), [])
 			self.assertEqual(get.call_args.kwargs["filters"]["allocated_to"], frappe.session.user)

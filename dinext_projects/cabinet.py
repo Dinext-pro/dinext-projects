@@ -24,10 +24,7 @@ def summarize(rows, today, days, limit):
 	return {"items": upcoming[:limit], "counts": counts, "days": days}
 
 
-def assigned_work(source):
-	from dinext_common.portal.access import readable_fields
-	from dinext_common.portal.cabinets.data import read
-
+def assigned_work(source, *, read, readable_fields):
 	for definition in LISTS:
 		doctype = definition["document_type"]
 		if doctype not in DUE_FIELDS or source not in ("all", doctype):
@@ -58,12 +55,18 @@ def assigned_work(source):
 
 def deadlines(workspace, options):
 	from dinext_common.dinext_dashboard.providers.access import HubAccess
-	from dinext_common.portal.cabinets.data import item_limit
+	from dinext_common.portal.access import readable_fields
+	from dinext_common.portal.cabinets.data import item_limit, read
 
 	if frappe.session.user == "Guest" or not any(frappe.has_permission(dt, "read") for dt in DUE_FIELDS):
 		return
 	days = min(365, max(1, cint(options.get("days")) or 7))
-	result = summarize(assigned_work(options.get("source") or "all"), getdate(), days, item_limit(options, 3))
+	result = summarize(
+		assigned_work(options.get("source") or "all", read=read, readable_fields=readable_fields),
+		getdate(),
+		days,
+		item_limit(options, 3),
+	)
 	card = CARDS[0]
 	if url := HubAccess().card_route(card["element_type"], card["target"]):
 		result["link"] = {"label": _(card["label"]), "url": url}
