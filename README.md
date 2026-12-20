@@ -116,7 +116,7 @@ for Sales Invoice, Purchase Invoice and GL Entry belong to
   timesheet and utilization reports are in `dinext_timesheets` and
   `project_workload_assignment`.
 
-**My Deadlines** in **My Cabinet** lists open tasks and issues assigned to the signed-in user through `ToDo`. It uses the assignment date first, followed by the task's expected end date or the issue's SLA resolution deadline. Counts cover all readable matching records, with overdue items first. Select a row to open the source document.
+**My Deadlines** in **My Cabinet** lists tasks and issues assigned to the signed-in user through `ToDo`. Select the statuses to include under **Task and Issue Statuses** in the widget settings. An empty selection uses the default statuses. The widget uses the assignment date first, followed by the task's expected end date or the issue's SLA resolution deadline. Counts cover all readable matching records, with overdue items first. Select a row to open the source document.
 
 In the Dashboard editor, choose tasks, issues or both, the number of days ahead and the number of rows. The defaults are seven days and three rows. The widget uses `dinext_dashboard_providers` and is available with a compatible Dinext Common installation.
 
