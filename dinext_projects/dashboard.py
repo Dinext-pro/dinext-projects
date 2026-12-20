@@ -77,7 +77,7 @@ LISTS = (
 		"show_assigned": 1,
 		"show_liked": 0,
 		"show_attention": 1,
-		"attention_filter": [["Project", "workflow_state", "=", "На согласовании", False]],
+		"attention_filter": [["Project", "workflow_state", "=", "На согласовании", False]],  # noqa: RUF001 - Literal workflow state
 		"list_filter": [
 			["Project", "status", "not in", ["Completed", "Cancelled"], False],
 		],
@@ -96,7 +96,51 @@ LISTS = (
 
 
 def provide():
-	return {
+	result = {
 		"priority": 10,
 		"sources": {"Dinext": {"items": CARDS, "sections": SECTIONS, "lists": LISTS}},
 	}
+	# Existing installations can upgrade the domain apps before the portal.
+	try:
+		from dinext_common.portal.cabinets import registry
+	except ModuleNotFoundError as exc:
+		if exc.name not in {"dinext_common.portal", "dinext_common.portal.cabinets"}:
+			raise
+		return result
+	if getattr(registry, "INSIGHTS_VERSION", 0) < 1:
+		return result
+	from frappe import _
+
+	result["types"] = {
+		"project_deadlines": {
+			"label": _("My Deadlines"),
+			"category": _("Projects"),
+			"app": "dinext_projects",
+			"asset": "dinext-project-deadlines.bundle.js",
+			"load": "dinext_projects.cabinet.deadlines",
+			"fields": [
+				registry.select(
+					"source",
+					"Work Items",
+					(
+						("all", "Tasks and Issues"),
+						("Task", "Tasks"),
+						("Issue", "Issues"),
+					),
+				),
+				registry.field("items", "Number of Records", "Int", default=3),
+				registry.field("days", "Days Ahead", "Int", default=7),
+			],
+		},
+	}
+	result["patches"] = [
+		{
+			"page": registry.CABINET,
+			"action": "add",
+			"id": "cabinet-deadlines",
+			"values": registry.tile(
+				"cabinet-deadlines", "project_deadlines", 0, 12, 5, 8, title="My Deadlines"
+			),
+		}
+	]
+	return result

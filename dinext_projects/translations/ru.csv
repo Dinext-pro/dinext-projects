@@ -211,3 +211,14 @@
 "Stakeholder matrix could not be drawn","Не удалось построить матрицу стейкхолдеров",""
 "All projects for this leave application are closed. Reopen a project before approving.","Все проекты по этой заявке на отсутствие закрыты. Откройте один из проектов перед согласованием.",""
 "Pending approvers","Ожидаются согласования от",""
+Projects,Проекты
+My Deadlines,Мои задачи
+Work Items,Состав списка
+Tasks and Issues,Задачи и обращения
+Issues,Обращения
+Days Ahead,Количество дней вперёд
+Number of Records,Количество записей
+Overdue,Просрочено
+Today,Сегодня
+Next {0} days,За {0} дн. вперёд
+No deadlines in this period,Ближайших сроков нет
