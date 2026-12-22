@@ -1,15 +1,6 @@
-# Copyright (c) 2026, Dinext and contributors
-# For license information, please see license.txt
+"""Default navigation and personal lists contributed to Dinext."""
 
-"""Register this app's default Dinext Hub cards and DocType lists."""
-
-from __future__ import annotations
-
-import frappe
-
-APP_NAME = "dinext_projects"
-
-HUB_ITEMS = (
+CARDS = (
 	{
 		"section": "My Work",
 		"element_type": "Workspace",
@@ -42,17 +33,16 @@ HUB_ITEMS = (
 	},
 )
 
-HUB_SECTIONS = (
-	{"section": "My Work", "list_limit": 5},
-	{"section": "Project Management", "list_limit": 8},
+SECTIONS = (
+	{"section": "My Work", "list_limit": 5, "card_columns": 3},
+	{"section": "Project Management", "list_limit": 8, "card_columns": 4},
 )
 
-HUB_DOCTYPE_ITEMS = (
+LISTS = (
 	{
 		"section": "My Work",
 		"document_type": "Issue",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 1,
 		"show_attention": 1,
@@ -68,7 +58,6 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "My Work",
 		"document_type": "Task",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 1,
 		"show_attention": 1,
@@ -85,11 +74,10 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "Project Management",
 		"document_type": "Project",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 0,
 		"show_attention": 1,
-		"attention_filter": [["Project", "workflow_state", "=", "На согласовании", False]],
+		"attention_filter": [["Project", "workflow_state", "=", "На согласовании", False]],  # noqa: RUF001 - Literal workflow state
 		"list_filter": [
 			["Project", "status", "not in", ["Completed", "Cancelled"], False],
 		],
@@ -98,7 +86,6 @@ HUB_DOCTYPE_ITEMS = (
 		"section": "Project Management",
 		"document_type": "Project Portfolio",
 		"show_quick_create": 1,
-		"show_recently_opened": 1,
 		"show_assigned": 1,
 		"show_liked": 0,
 		"show_attention": 0,
@@ -108,19 +95,62 @@ HUB_DOCTYPE_ITEMS = (
 )
 
 
-def register_dinext_hub_items() -> None:
-	if "dinext_common" not in frappe.get_installed_apps():
-		return
-
+def provide():
+	result = {
+		"priority": 10,
+		"sources": {"Dinext": {"items": CARDS, "sections": SECTIONS, "lists": LISTS}},
+	}
+	# Existing installations can upgrade the domain apps before the portal.
 	try:
-		from dinext_common.setup.hub_catalog import (
-			register_hub_doctype_items,
-			register_hub_items,
-			register_hub_sections,
-		)
-	except ImportError:
-		return
+		from dinext_common.portal.cabinets import registry
+	except ModuleNotFoundError as exc:
+		if exc.name not in {"dinext_common.portal", "dinext_common.portal.cabinets"}:
+			raise
+		return result
+	if getattr(registry, "INSIGHTS_VERSION", 0) < 1:
+		return result
+	from frappe import _
 
-	register_hub_items(HUB_ITEMS, source_app=APP_NAME)
-	register_hub_sections(HUB_SECTIONS, source_app=APP_NAME)
-	register_hub_doctype_items(HUB_DOCTYPE_ITEMS, source_app=APP_NAME)
+	from dinext_projects.cabinet import status_choices
+
+	result["types"] = {
+		"project_deadlines": {
+			"label": _("My Deadlines"),
+			"category": _("Projects"),
+			"app": "dinext_projects",
+			"asset": "dinext-project-deadlines.bundle.js",
+			"load": "dinext_projects.cabinet.deadlines",
+			"fields": [
+				registry.select(
+					"source",
+					"Work Items",
+					(
+						("all", "Tasks and Issues"),
+						("Task", "Tasks"),
+						("Issue", "Issues"),
+					),
+				),
+				registry.field(
+					"statuses",
+					"Task and Issue Statuses",
+					"MultiSelectPills",
+					options=status_choices(),
+					default=[],
+					description=_("Leave empty to use the default statuses."),
+				),
+				registry.field("items", "Number of Records", "Int", default=3),
+				registry.field("days", "Days Ahead", "Int", default=7),
+			],
+		},
+	}
+	result["patches"] = [
+		{
+			"page": registry.CABINET,
+			"action": "add",
+			"id": "cabinet-deadlines",
+			"values": registry.tile(
+				"cabinet-deadlines", "project_deadlines", 0, 12, 5, 8, title="My Deadlines"
+			),
+		}
+	]
+	return result

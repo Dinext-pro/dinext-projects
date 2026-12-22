@@ -197,3 +197,30 @@
 "Base Rate","Базовая ставка",""
 "Cost Rate","Ставка себестоимости",""
 "Limit Notifications","Уведомления по лимитам",""
+"{0} must be an integer from 1 to 10","{0} должно быть целым числом от 1 до 10",""
+"Collect data and involve","Собираем данные, вовлекаем",""
+"Collaborate actively","Активно сотрудничаем",""
+"Influence","Влияние",""
+"Influence on the project","Влияние на проект",""
+"Inform stakeholders","Информируем",""
+"Interest","Интерес",""
+"Interest in the outcome","Заинтересованность в результате",""
+"Invalid Score","Недопустимая оценка",""
+"Keep informed and agree key points","Держим в курсе, согласуем ключевые вещи",""
+"Stakeholder Matrix","Матрица стейкхолдеров",""
+"Stakeholder matrix could not be drawn","Не удалось построить матрицу стейкхолдеров",""
+"All projects for this leave application are closed. Reopen a project before approving.","Все проекты по этой заявке на отсутствие закрыты. Откройте один из проектов перед согласованием.",""
+"Pending approvers","Ожидаются согласования от",""
+Projects,Проекты
+My Deadlines,Мои задачи
+Work Items,Состав списка
+Tasks and Issues,Задачи и обращения
+Issues,Обращения
+Days Ahead,Количество дней вперёд
+Number of Records,Количество записей
+Overdue,Просрочено
+Today,Сегодня
+Next {0} days,За {0} дн. вперёд
+No deadlines in this period,Ближайших сроков нет
+Task and Issue Statuses,Статусы задач и запросов
+Leave empty to use the default statuses.,Пустой выбор сохраняет стандартную подборку.

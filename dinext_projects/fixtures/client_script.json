@@ -2,6 +2,17 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
+  "dt": "Application For Leave",
+  "enabled": 0,
+  "modified": "2026-09-30 14:43:19.789823",
+  "module": "Dinext Projects",
+  "name": "Utility-FormConflictMerge-AFL",
+  "script": "// Managed By: ISS-2025-01286\n\nconst docType = \"Application For Leave\"\n\nfunction form_conflict_merge_install(frm) {\n\tif (!frm || frm.is_new() || frm.doctype !== docType) return;\n\n\tfrappe.require(\"/assets/dinext_common/js/form_conflict_merge.js\", () => {\n\t\tif (!window.dinext_common || !dinext_common.formConflictMerge) {\n\t\t\tconsole.error(\"FormConflictMerge: модуль не загружен\");\n\t\t\treturn;\n\t\t}\n\n\t\tdinext_common.formConflictMerge.install(frm, {\n\t\t\tfields: [],\n\t\t\tconflict_policy: \"server_wins\",\n\t\t\tapply_server_changes_on_realtime: true,\n\t\t\trefresh_docinfo_on_server_apply: true,\n\t\t\twatch_docinfo_keys: [\"assignments\", \"attachments\"],\n\t\t\tpoll_server_changes_interval_ms: 5000,\n\t\t\tdebug_log: true,\n\t\t\tstartup_warmup_ms: 0,\n\t\t});\n\t});\n}\n\nfrappe.ui.form.on(docType, {\n\tonload(frm) {\n\t\tform_conflict_merge_install(frm);\n\t},\n\trefresh(frm) {\n\t\tform_conflict_merge_install(frm);\n\t},\n});\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
   "dt": "Project",
   "enabled": 0,
   "modified": "2026-09-30 14:43:59.668295",
@@ -222,17 +233,6 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
-  "dt": "Workflow Task",
-  "enabled": 1,
-  "modified": "2025-11-25 10:10:06.346692",
-  "module": "Dinext Projects",
-  "name": "Workflow_Task_Route",
-  "script": "frappe.ui.form.on('Workflow Task', {\r\n    onload(frm) {\r\n        //console.log('ONLOAD - Current doc:', frm.doc);\r\n        \r\n        // Проверяем корректные поля для перенаправления\r\n        if (frm.doc.doc && frm.doc.wt_docname) {\r\n            console.log('Redirecting to:', frm.doc.doc, 'with name:', frm.doc.wt_docname);\r\n            \r\n            //setTimeout(() => {\r\n                // Перенаправляем на форму документа\r\n                history.replaceState(null, null, frappe.router.make_url( frappe.get_prev_route() ) );\r\n                frappe.set_route('form', frm.doc.doc.toLowerCase(), frm.doc.wt_docname);\r\n            //}, 100); // Увеличиваем задержку для надёжности\r\n        }\r\n    }\r\n});",
-  "view": "Form"
- },
- {
-  "docstatus": 0,
-  "doctype": "Client Script",
   "dt": "Project",
   "enabled": 1,
   "modified": "2025-11-25 10:05:33.512593",
@@ -284,17 +284,6 @@
   "name": "P&L_Report_Style",
   "script": "function applyStyle() {\r\n    // Your CSS as text \r\n    var styles = `\r\n        .multiselect-list.dropdown {\r\n\t        width: 100%;\r\n        }\t\r\n    `;\r\n    \r\n    var styleSheet = document.createElement(\"style\");\r\n    styleSheet.textContent = styles;\r\n    document.head.appendChild(styleSheet);\r\n}\r\n\r\napplyStyle();",
   "view": "List"
- },
- {
-  "docstatus": 0,
-  "doctype": "Client Script",
-  "dt": "Expense Claim",
-  "enabled": 1,
-  "modified": "2025-11-25 10:04:47.125949",
-  "module": "Dinext Projects",
-  "name": "Expense_Claim_Auto_Approver",
-  "script": "frappe.ui.form.on('Expense Claim', {\r\n    project(frm) {\r\n        if (frm.doc.project && !frm.doc.expense_approver) {\r\n            frappe.call({\r\n                method: 'frappe.client.get',\r\n                args: {\r\n                    doctype: 'Project',\r\n                    name: frm.doc.project\r\n                },\r\n                callback: function(r) {\r\n                    if (r.message) {\r\n                        const project = r.message;\r\n                        const today = frappe.datetime.nowdate(); // Стандартный метод получения текущей даты\r\n                        \r\n                        // Ищем действующего руководителя проекта\r\n                        const manager = project.custom_ts_details.find(item => {\r\n                            if (item.pt_role === 'Руководитель проекта') {\r\n                                const fromValid = !item.pt_valid_from || item.pt_valid_from <= today;\r\n                                const toValid = !item.pt_valid_for || item.pt_valid_for >= today;\r\n                                return fromValid && toValid;\r\n                            }\r\n                            return false;\r\n                        });\r\n                        \r\n                        if (manager) {\r\n                            frm.set_value('expense_approver', manager.pt_participant);\r\n                            frappe.show_alert({\r\n                                message: __('Действующий руководитель проекта назначен согласующим'),\r\n                                indicator: 'green'\r\n                            }, 3);\r\n                        }\r\n                    }\r\n                }\r\n            });\r\n        }\r\n    }\r\n});\r\n\r\n",
-  "view": "Form"
  },
  {
   "docstatus": 0,
