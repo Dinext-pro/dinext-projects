@@ -1,5 +1,7 @@
 """Default navigation and personal lists contributed to Dinext."""
 
+import frappe
+
 CARDS = (
 	{
 		"section": "My Work",
@@ -101,12 +103,10 @@ def provide():
 		"sources": {"Dinext": {"items": CARDS, "sections": SECTIONS, "lists": LISTS}},
 	}
 	# Existing installations can upgrade the domain apps before the portal.
-	try:
-		from dinext_common.portal.cabinets import registry
-	except ModuleNotFoundError as exc:
-		if exc.name not in {"dinext_common.portal", "dinext_common.portal.cabinets"}:
-			raise
+	if "dinext_portal" not in frappe.get_installed_apps():
 		return result
+	from dinext_portal.integrations import registry
+
 	if getattr(registry, "INSIGHTS_VERSION", 0) < 1:
 		return result
 	from frappe import _

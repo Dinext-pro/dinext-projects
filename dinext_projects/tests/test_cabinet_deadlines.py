@@ -5,10 +5,16 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days
 
-from dinext_projects import cabinet
+from dinext_projects import cabinet, dashboard
 
 
 class TestCabinetDeadlines(FrappeTestCase):
+	def test_navigation_without_portal(self):
+		with patch.object(frappe, "get_installed_apps", return_value=["dinext_common"]):
+			provider = dashboard.provide()
+		self.assertEqual(provider["sources"]["Dinext"]["items"], dashboard.CARDS)
+		self.assertNotIn("patches", provider)
+
 	def test_counts_are_computed_before_the_detail_limit(self):
 		today = date(2026, 12, 5)
 		rows = [
