@@ -17,7 +17,7 @@ def document_statuses(doctype):
 
 
 def status_choices():
-	from dinext_common.portal.access import readable_fields
+	from dinext_portal.integrations import readable_fields
 
 	choices = {}
 	for doctype in DUE_FIELDS:
@@ -87,8 +87,7 @@ def assigned_work(source, *, read, readable_fields, statuses=None):
 
 def deadlines(workspace, options):
 	from dinext_common.dinext_dashboard.providers.access import HubAccess
-	from dinext_common.portal.access import readable_fields
-	from dinext_common.portal.cabinets.data import item_limit, read
+	from dinext_portal.integrations import item_limit, read, readable_fields
 
 	if frappe.session.user == "Guest" or not any(frappe.has_permission(dt, "read") for dt in DUE_FIELDS):
 		return
